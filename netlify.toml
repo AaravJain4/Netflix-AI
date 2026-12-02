@@ -1,0 +1,28 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "20"
+  # Don't let ESLint warnings fail a production deploy.
+  CI = "false"
+
+  # Netlify's secrets scanner treats every environment variable value as a
+  # secret. These values are intentionally shipped to the browser by Create
+  # React App (Firebase web config, a public TMDB read token and the model
+  # name), so they must be excluded from scanning or every deploy fails.
+  #
+  # Do NOT add REACT_APP_OPENAI_API_KEY here: an OpenAI key should never be
+  # exposed to the browser. Leave it unset on Netlify unless you proxy AI
+  # calls through a server/Netlify Function.
+  SECRETS_SCAN_OMIT_KEYS = "REACT_APP_FIREBASE_API_KEY,REACT_APP_FIREBASE_AUTH_DOMAIN,REACT_APP_FIREBASE_PROJECT_ID,REACT_APP_FIREBASE_STORAGE_BUCKET,REACT_APP_FIREBASE_MESSAGING_SENDER_ID,REACT_APP_FIREBASE_APP_ID,REACT_APP_FIREBASE_MEASUREMENT_ID,REACT_APP_TMDB_API_READ_TOKEN,REACT_APP_OPENAI_MODEL"
+
+  # .firebaserc only contains the public Firebase project ID.
+  SECRETS_SCAN_OMIT_PATHS = ".firebaserc"
+
+# React Router uses client-side routes (/browse). Without this rewrite,
+# refreshing or opening /browse directly returns Netlify's 404 page.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

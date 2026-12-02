@@ -68,6 +68,26 @@ All variables must be prefixed with `REACT_APP_` (Create React App only exposes 
 - TMDB API
 - OpenAI API
 
+## Deploying to Netlify
+
+The repo includes a `netlify.toml` that configures:
+
+- build command `npm run build`, publish directory `build`
+- a SPA rewrite so `/browse` works on refresh/direct links
+- `SECRETS_SCAN_OMIT_KEYS` for the intentionally public client-side config
+
+Add the environment variables from the table above in **Site configuration → Environment variables**. Do **not** add `REACT_APP_OPENAI_API_KEY` on Netlify unless you move AI calls to a server function — CRA bakes it into the public JS bundle.
+
+### About Netlify's secrets scan
+
+Netlify flags any environment variable value that appears in the repo or build output. For this app, the following are **not secrets** and are safe to omit from the scan:
+
+- `REACT_APP_FIREBASE_*` — Firebase web config is public by design
+- `REACT_APP_TMDB_API_READ_TOKEN` — sent to the browser to query TMDB
+- `REACT_APP_OPENAI_MODEL` — e.g. `gpt-4o-mini`
+
+These are already listed in `netlify.toml` under `SECRETS_SCAN_OMIT_KEYS`. If you prefer, you can set the same variable in the Netlify UI instead. `REACT_APP_OPENAI_API_KEY` is deliberately **not** omitted.
+
 ## Deploying to Firebase Hosting
 
 ```bash
