@@ -7,21 +7,28 @@ import GptSearch from "./GptSearch";
 import { useSelector } from "react-redux";
 import useTopRated from "../hooks/useTopRated";
 import useUpcomingMovies from "../hooks/useUpcomingMovies";
+
 const Browse = () => {
-  const showGptSearch = useSelector((store)=>store.gpt.showGptSearch);
+  const showGptSearch = useSelector((store) => store.gpt.showGptSearch);
+
   useNowplayingMovies();
   usePopularMovies();
   useTopRated();
   useUpcomingMovies();
+
   return (
-    <div>
+    <div className="min-h-screen w-full overflow-x-hidden bg-surface text-white">
       <Header />
-      {
-        showGptSearch ? (<GptSearch />) : (<><MainContainer />
-        <SecondaryContainer /></>)
-      }
+      {showGptSearch ? (
+        <GptSearch />
+      ) : (
+        <>
+          <MainContainer />
+          <SecondaryContainer />
+        </>
+      )}
     </div>
-  )
-}
+  );
+};
 
 export default Browse;

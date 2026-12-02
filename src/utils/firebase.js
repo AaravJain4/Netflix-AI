@@ -1,23 +1,30 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
 import { getAuth } from "firebase/auth";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyDUWAXI7UPnjFGIfu0i9J93S8SEFKS_wbA",
-  authDomain: "netflixai-9336e.firebaseapp.com",
-  projectId: "netflixai-9336e",
-  storageBucket: "netflixai-9336e.appspot.com",
-  messagingSenderId: "518183634422",
-  appId: "1:518183634422:web:7fd97c55a1a35e9445b3d7",
-  measurementId: "G-FGHB0VQWC2"
+  apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
+  authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.REACT_APP_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.REACT_APP_FIREBASE_APP_ID,
+  measurementId: process.env.REACT_APP_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
+const missingKeys = Object.entries(firebaseConfig)
+  .filter(([key, value]) => key !== "measurementId" && !value)
+  .map(([key]) => key);
+
+if (missingKeys.length) {
+  // eslint-disable-next-line no-console
+  console.error(
+    `Firebase is not configured. Missing: ${missingKeys.join(
+      ", "
+    )}. Copy .env.example to .env and fill in your Firebase credentials.`
+  );
+}
+
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-export const auth = getAuth();
+
+export const auth = getAuth(app);
+export default app;

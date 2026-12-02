@@ -1,70 +1,78 @@
-# Getting Started with Create React App
+# Netflix-AI
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A Netflix-style movie browser built with **React**, **Redux Toolkit**, **Tailwind CSS**, **Firebase Auth**, **TMDB** and **OpenAI**.
 
-## Available Scripts
+Browse now-playing, popular, top-rated and upcoming movies, or ask the AI search for five recommendations based on a mood or genre.
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- Email/password sign up and sign in with Firebase Auth
+- Netflix-style hero trailer, movie rows and hover previews
+- AI-powered recommendations (OpenAI + TMDB), with English, Hindi and Spanish UI strings
+- Responsive layout and a modern dark theme
+- Helpful error states instead of silent failures
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Getting started
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+# 1. Install dependencies
+npm install
 
-### `npm test`
+# 2. Configure environment variables
+# Copy the template and fill in your keys
+cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+# 3. Start the dev server
+npm start
+```
 
-### `npm run build`
+Open [http://localhost:3000](http://localhost:3000).
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Environment variables
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+All variables must be prefixed with `REACT_APP_` (Create React App only exposes those to the browser). Put them in a **`.env` file at the project root**, not inside `src/`.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+| Variable | Required | Description |
+| --- | --- | --- |
+| `REACT_APP_FIREBASE_API_KEY` | Yes | Firebase web app API key |
+| `REACT_APP_FIREBASE_AUTH_DOMAIN` | Yes | Firebase auth domain |
+| `REACT_APP_FIREBASE_PROJECT_ID` | Yes | Firebase project ID |
+| `REACT_APP_FIREBASE_STORAGE_BUCKET` | Yes | Firebase storage bucket |
+| `REACT_APP_FIREBASE_MESSAGING_SENDER_ID` | Yes | Firebase messaging sender ID |
+| `REACT_APP_FIREBASE_APP_ID` | Yes | Firebase app ID |
+| `REACT_APP_FIREBASE_MEASUREMENT_ID` | No | Firebase Analytics ID |
+| `REACT_APP_TMDB_API_READ_TOKEN` | Yes | TMDB API read access token |
+| `REACT_APP_OPENAI_API_KEY` | No | OpenAI key. Without it, AI search shows a helpful message |
+| `REACT_APP_OPENAI_MODEL` | No | OpenAI model, defaults to `gpt-4o-mini` |
 
-### `npm run eject`
+`.env` is gitignored. Never commit real secrets.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+> **Note:** this is a client-only demo, so the OpenAI key is visible in the browser bundle. For anything public/production, proxy OpenAI calls through a small backend instead of calling it directly from the client.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Available scripts
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+| Command | Description |
+| --- | --- |
+| `npm start` | Run the app in development mode |
+| `npm run build` | Create an optimized production build in `build/` |
+| `npm test` | Run the test runner |
+| `npm run eject` | Eject from Create React App (one-way) |
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Tech stack
 
-## Learn More
+- React 18 + Create React App
+- Redux Toolkit + React Redux
+- React Router
+- Tailwind CSS 3
+- Firebase Authentication
+- TMDB API
+- OpenAI API
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Deploying to Firebase Hosting
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```bash
+npm run build
+npx firebase-tools deploy
+```
 
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The `build/` output is already configured in `firebase.json`.

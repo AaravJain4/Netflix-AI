@@ -1,83 +1,229 @@
 import { useRef, useState } from "react";
 import Header from "./Header";
-import { checkValidData } from "../utils/validate";
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile} from "firebase/auth";
+import { checkValidData, checkValidName } from "../utils/validate";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  updateProfile,
+} from "firebase/auth";
 import { auth } from "../utils/firebase";
 import { useDispatch } from "react-redux";
 import { addUser } from "../utils/userSlice";
 import { BG_URL } from "../utils/constants";
+import { getAuthErrorMessage } from "../utils/authErrors";
+
+const inputClass =
+  "w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-[15px] text-white placeholder-white/40 outline-none transition-colors duration-200 focus:border-white/30 focus:bg-white/10 focus:ring-2 focus:ring-brand/50";
 
 const Login = () => {
-    const [isSignInForm, setIsSignInForm] = useState(true);
-    const [errorMessage, setErrorMessage] = useState(null);
-    const dispatch = useDispatch();
-    const email = useRef(null);
-    const password = useRef(null);
-    const toggleSignInForm = () => {
-        setIsSignInForm(!isSignInForm);
-    };
-    const handleButtonClick = () => {
-        const message = checkValidData(email.current.value, password.current.value);
-        setErrorMessage(message);
-        if (message) return;
-        if (!isSignInForm) {
-            //Sign Up
-            createUserWithEmailAndPassword(auth, email.current.value, password.current.value)
-                .then((userCredential) => {
-                    // Signed up 
-                    const user = userCredential.user;
-                })
-                .catch((error) => {
-                    const errorCode = error.code;
-                    const errorMessage = error.message;
-                    setErrorMessage(errorCode + "-" + errorMessage);
-                });
-        }
-        else {
-            //Sign In
-            signInWithEmailAndPassword(auth,email.current.value, password.current.value)
-                .then((userCredential) => {
-                    // Signed in 
-                    const user = userCredential.user;
-                    updateProfile(auth.currentUser, {
-                        displayName: "name.current.value"
-                      }).then(() => {
-                        const {uid, email, displayName} = auth.currentUser;
-                        dispatch(addUser({uid : uid, email : email, displayName : displayName}));
-                      }).catch((error) => {
-                        setErrorMessage(error.message);
-                      });
-                })
-                .catch((error) => {
-                    const errorCode = error.code;
-                    const errorMessage = error.message;
-                    setErrorMessage(errorCode + "-" + errorMessage);
-                });
-        }
+  const [isSignInForm, setIsSignInForm] = useState(true);
+  const [errorMessage, setErrorMessage] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const dispatch = useDispatch();
+
+  const name = useRef(null);
+  const email = useRef(null);
+  const password = useRef(null);
+
+  const toggleSignInForm = () => {
+    setIsSignInForm((value) => !value);
+    setErrorMessage(null);
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    const nameValue = name.current?.value?.trim() ?? "";
+    const emailValue = email.current?.value?.trim() ?? "";
+    const passwordValue = password.current?.value ?? "";
+
+    const validationMessage =
+      (!isSignInForm && checkValidName(nameValue)) ||
+      checkValidData(emailValue, passwordValue);
+
+    if (validationMessage) {
+      setErrorMessage(validationMessage);
+      return;
     }
-    return (
-        <div>
-            <Header />
+
+    setErrorMessage(null);
+    setIsLoading(true);
+
+    try {
+      if (!isSignInForm) {
+        const userCredential = await createUserWithEmailAndPassword(
+          auth,
+          emailValue,
+          passwordValue
+        );
+
+        if (nameValue) {
+          await updateProfile(userCredential.user, { displayName: nameValue });
+        }
+
+        const { uid, email: userEmail, displayName } = userCredential.user;
+        dispatch(
+          addUser({ uid, email: userEmail, displayName: displayName || nameValue })
+        );
+      } else {
+        const userCredential = await signInWithEmailAndPassword(
+          auth,
+          emailValue,
+          passwordValue
+        );
+
+        const { uid, email: userEmail, displayName } = userCredential.user;
+        dispatch(addUser({ uid, email: userEmail, displayName }));
+      }
+      // Navigation is handled by the auth listener in <Header />.
+    } catch (error) {
+      setErrorMessage(getAuthErrorMessage(error));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="relative min-h-screen w-full overflow-hidden bg-surface">
+      <img
+        src={BG_URL}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-black/60 md:bg-gradient-to-r md:from-black/90 md:via-black/60 md:to-black/30"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-surface to-transparent"
+      />
+
+      <Header />
+
+      <main className="relative z-10 flex min-h-screen items-center justify-center px-4 py-28">
+        <form
+          noValidate
+          onSubmit={handleSubmit}
+          className="w-full max-w-md animate-fade-up rounded-2xl border border-white/10 bg-black/75 p-6 shadow-glow backdrop-blur-xl sm:p-9"
+        >
+          <h1 className="text-3xl font-bold tracking-tight text-white">
+            {isSignInForm ? "Sign In" : "Create account"}
+          </h1>
+          <p className="mt-2 text-sm text-white/50">
+            {isSignInForm
+              ? "Welcome back. Pick up where you left off."
+              : "Join Netflix-AI and start exploring movies."}
+          </p>
+
+          <div className="mt-7 space-y-3.5">
+            {!isSignInForm && (
+              <div>
+                <label htmlFor="name" className="sr-only">
+                  Full Name
+                </label>
+                <input
+                  id="name"
+                  ref={name}
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Full Name"
+                  className={inputClass}
+                />
+              </div>
+            )}
+
             <div>
-                <img className="absolute bg-slate-500 h-screen object-cover w-full "
-                src={BG_URL}
-                    alt="bg-Img" />
+              <label htmlFor="email" className="sr-only">
+                Email Address
+              </label>
+              <input
+                id="email"
+                ref={email}
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                placeholder="Email Address"
+                className={inputClass}
+              />
             </div>
-            <form
-                onSubmit={(e) => e.preventDefault()}
-                className="absolute bg-black md:py-4 py-16 px-5 m-32 md:w-[440px] mx-auto  right-0 left-0 text-white text-center rounded-md bg-opacity-80 w-[400px]">
-                <h1 className="text-bold text-3xl py-4">{isSignInForm ? "Sign In" : "Sign Up"}</h1>
-                {!isSignInForm && (
-                    <input type="text" placeholder="Full Name" className="p-3 px-5 my-4  w-full rounded-md bg-[#333333] text-gray-400'" />)}
-                <input ref={email} type="text" placeholder="Email Address" className="p-3 px-5 my-3 w-full rounded-md bg-[#333333] text-gray-400" />
-                <input ref={password} type="password" placeholder="Password" className="p-3 px-5 my-4  w-full rounded-md bg-[#333333] text-gray-400" />
-                <p className="text-red-500 font-bold py-2">{errorMessage}</p>
-                <button className="py-4 my-6 bg-red-700 w-full rounded-lg"
-                    onClick={handleButtonClick}>{isSignInForm ? "Sign In" : "Sign Up"}</button>
-                <p className="cursor-pointer text-slate-400" onClick={toggleSignInForm}>{isSignInForm ? "New to Netflix? Sign up now." : "Already Regisered? Sign in now."}</p>
-            </form>
-        </div>
-    )
-}
+
+            <div>
+              <label htmlFor="password" className="sr-only">
+                Password
+              </label>
+              <input
+                id="password"
+                ref={password}
+                type="password"
+                autoComplete={isSignInForm ? "current-password" : "new-password"}
+                placeholder="Password"
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="mt-4 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm text-red-300"
+            >
+              <svg
+                className="mt-0.5 h-4 w-4 shrink-0"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M18 10A8 8 0 1 1 2 10a8 8 0 0 1 16 0Zm-8-4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 6Zm0 8a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3 text-[15px] font-semibold text-white shadow-lg shadow-brand/20 transition-all duration-200 hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {isLoading && (
+              <span
+                className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                aria-hidden="true"
+              />
+            )}
+            {isLoading
+              ? isSignInForm
+                ? "Signing in…"
+                : "Creating account…"
+              : isSignInForm
+              ? "Sign In"
+              : "Sign Up"}
+          </button>
+
+          <p className="mt-7 text-sm text-white/50">
+            {isSignInForm ? "New to Netflix-AI?" : "Already registered?"}{" "}
+            <button
+              type="button"
+              onClick={toggleSignInForm}
+              className="font-medium text-white underline-offset-4 hover:text-brand-light hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              {isSignInForm ? "Sign up now" : "Sign in now"}
+            </button>
+          </p>
+
+          <p className="mt-6 text-xs leading-relaxed text-white/30">
+            This is a demo project. Authentication is powered by Firebase and
+            AI search by OpenAI.
+          </p>
+        </form>
+      </main>
+    </div>
+  );
+};
 
 export default Login;
