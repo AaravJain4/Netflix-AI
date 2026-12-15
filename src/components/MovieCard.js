@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { API_OPTIONS, IMG_CDN_URL } from "../utils/constants";
+import { IMG_CDN_URL } from "../utils/constants";
+import { fetchTmdb } from "../utils/tmdb";
 
 const MovieCard = ({ posterPath, id, title }) => {
   const [trailerId, setTrailerId] = useState(null);
@@ -13,12 +14,7 @@ const MovieCard = ({ posterPath, id, title }) => {
     requestStarted.current = true;
 
     try {
-      const data = await fetch(
-        `https://api.themoviedb.org/3/movie/${id}/videos?language=en-US`,
-        API_OPTIONS
-      );
-      if (!data.ok) return;
-      const json = await data.json();
+      const json = await fetchTmdb(`/movie/${id}/videos`);
       const results = json.results ?? [];
       const trailer =
         results.find(

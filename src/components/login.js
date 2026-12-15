@@ -128,6 +128,7 @@ const Login = () => {
                   ref={name}
                   type="text"
                   autoComplete="name"
+                  maxLength={60}
                   placeholder="Full Name"
                   className={inputClass}
                 />
@@ -144,6 +145,7 @@ const Login = () => {
                 type="email"
                 autoComplete="email"
                 inputMode="email"
+                maxLength={254}
                 placeholder="Email Address"
                 className={inputClass}
               />
@@ -158,6 +160,7 @@ const Login = () => {
                 ref={password}
                 type="password"
                 autoComplete={isSignInForm ? "current-password" : "new-password"}
+                maxLength={128}
                 placeholder="Password"
                 className={inputClass}
               />
@@ -218,7 +221,7 @@ const Login = () => {
 
           <p className="mt-6 text-xs leading-relaxed text-white/30">
             This is a demo project. Authentication is powered by Firebase and
-            AI search by OpenAI.
+            search is powered by AI.
           </p>
         </form>
       </main>

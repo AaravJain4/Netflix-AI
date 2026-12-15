@@ -1,8 +1,8 @@
 import { useDispatch, useSelector } from "react-redux";
 import lang from "../utils/languageConstants";
 import { useRef, useState } from "react";
-import openai, { OPENAI_MODEL } from "../utils/openAI";
-import { API_OPTIONS } from "../utils/constants";
+import { generateAIContent } from "../utils/googleAI";
+import { fetchTmdb } from "../utils/tmdb";
 import { addGptMovieResult } from "../utils/gptSlice";
 
 const GptSearchBar = () => {
@@ -13,15 +13,12 @@ const GptSearchBar = () => {
   const [errorMessage, setErrorMessage] = useState(null);
 
   const searchMovieTmdb = async (movie) => {
-    const data = await fetch(
-      `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(
-        movie
-      )}&page=1&language=en-US`,
-      API_OPTIONS
-    );
-    if (!data.ok) return [];
-    const json = await data.json();
-    return json.results ?? [];
+    try {
+      const json = await fetchTmdb("/search/movie", { query: movie });
+      return json.results ?? [];
+    } catch {
+      return [];
+    }
   };
 
   const handleGptSearchClick = async (event) => {
@@ -30,13 +27,6 @@ const GptSearchBar = () => {
 
     if (!query) {
       setErrorMessage("Tell me what you'd like to watch first.");
-      return;
-    }
-
-    if (!openai) {
-      setErrorMessage(
-        "AI search isn't configured. Add REACT_APP_OPENAI_API_KEY to your .env file and restart the app."
-      );
       return;
     }
 
@@ -50,16 +40,15 @@ const GptSearchBar = () => {
         ". Only give me the names of 5 movies, comma separated, with no numbering or extra text. " +
         "Example result: Gadar, Sholay, Don, Golmaal, Inception";
 
-      const gptResults = await openai.chat.completions.create({
-        messages: [{ role: "user", content: gptQuery }],
-        model: OPENAI_MODEL,
-        temperature: 0.7,
-      });
-
-      const content = gptResults.choices?.[0]?.message?.content ?? "";
+      const content = await generateAIContent(gptQuery);
       const gptMovies = content
-        .split(",")
-        .map((movie) => movie.replace(/^\s*\d+[.)]?\s*/, "").trim())
+        .split(/[\n,]+/)
+        .map((movie) =>
+          movie
+            .replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "")
+            .replace(/^["'“”]+|["'“”]+$/g, "")
+            .trim()
+        )
         .filter(Boolean)
         .slice(0, 5);
 
@@ -76,11 +65,10 @@ const GptSearchBar = () => {
       );
     } catch (error) {
       // eslint-disable-next-line no-console
-      console.error("GPT search failed:", error);
+      console.error("AI search failed:", error);
       setErrorMessage(
-        error?.status === 401
-          ? "Your OpenAI API key was rejected. Check REACT_APP_OPENAI_API_KEY in your .env file."
-          : "Something went wrong while searching. Please try again."
+        error?.message ||
+          "AI search is temporarily unavailable. Please try again in a moment."
       );
     } finally {
       setIsLoading(false);
@@ -109,6 +97,7 @@ const GptSearchBar = () => {
           id="gpt-search"
           ref={searchText}
           type="text"
+          maxLength={500}
           disabled={isLoading}
           className="w-full flex-1 rounded-xl bg-white/5 px-4 py-3 text-[15px] text-white placeholder-white/40 outline-none transition-colors focus:bg-white/10 focus:ring-2 focus:ring-brand/50 disabled:opacity-60"
           placeholder={

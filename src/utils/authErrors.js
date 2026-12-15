@@ -25,11 +25,6 @@ export const getAuthErrorMessage = (error) => {
   if (!error) return "Something went wrong. Please try again.";
   if (AUTH_ERROR_MESSAGES[error.code]) return AUTH_ERROR_MESSAGES[error.code];
 
-  // Fall back to Firebase's message without the noisy prefix.
-  const message = (error.message || "")
-    .replace(/^Firebase:\s*/i, "")
-    .replace(/\(auth\/[^)]+\)\.?/i, "")
-    .trim();
-
-  return message || "Something went wrong. Please try again.";
+  // Don't surface raw provider/internal messages to end users.
+  return "Something went wrong. Please try again.";
 };

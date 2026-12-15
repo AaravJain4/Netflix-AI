@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { API_OPTIONS } from "../utils/constants";
+import { fetchTmdb } from "../utils/tmdb";
 import { useDispatch, useSelector } from "react-redux";
 import { addNowPlayingMovies } from "../utils/moviesSlice";
 
@@ -16,12 +16,7 @@ const useNowplayingMovies = () => {
 
     const getNowPlayingMovies = async () => {
       try {
-        const data = await fetch(
-          "https://api.themoviedb.org/3/movie/now_playing?page=1&language=en-US",
-          API_OPTIONS
-        );
-        if (!data.ok) throw new Error(`TMDB responded with ${data.status}`);
-        const json = await data.json();
+        const json = await fetchTmdb("/movie/now_playing");
         if (!ignore) dispatch(addNowPlayingMovies(json.results ?? []));
       } catch (error) {
         // eslint-disable-next-line no-console

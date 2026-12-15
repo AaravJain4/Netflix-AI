@@ -29,9 +29,16 @@ const MainContainer = () => {
       <section className="flex min-h-[55vh] w-full flex-col items-center justify-center bg-surface px-6 pt-24 text-center">
         <h2 className="text-2xl font-bold text-white">Couldn't load movies</h2>
         <p className="mt-3 max-w-md text-sm text-white/50">
-          Check your TMDB API token in the <code className="text-white/70">.env</code>{" "}
-          file, then refresh the page.
+          Something went wrong while loading movies. Please try again in a
+          moment.
         </p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="mt-5 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+        >
+          Try again
+        </button>
       </section>
     );
   }

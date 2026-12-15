@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { API_OPTIONS } from "../utils/constants";
+import { fetchTmdb } from "../utils/tmdb";
 import { useDispatch, useSelector } from "react-redux";
 import { addUpcomingMovies } from "../utils/moviesSlice";
 
@@ -14,12 +14,7 @@ const useUpcomingMovies = () => {
 
     const getUpcomingMovies = async () => {
       try {
-        const data = await fetch(
-          "https://api.themoviedb.org/3/movie/upcoming?page=1&language=en-US",
-          API_OPTIONS
-        );
-        if (!data.ok) throw new Error(`TMDB responded with ${data.status}`);
-        const json = await data.json();
+        const json = await fetchTmdb("/movie/upcoming");
         if (!ignore) dispatch(addUpcomingMovies(json.results ?? []));
       } catch (error) {
         // eslint-disable-next-line no-console
