@@ -143,12 +143,12 @@ const Header = () => {
               )}
             </button>
 
-            <span
+            {/* <span
               aria-hidden="true"
               className="hidden h-9 w-9 select-none items-center justify-center rounded-md bg-brand text-sm font-bold uppercase text-white ring-1 ring-white/20 sm:flex"
             >
               {(user?.displayName || user?.email || "U").trim().charAt(0)}
-            </span>
+            </span> */}
 
             <button
               type="button"
