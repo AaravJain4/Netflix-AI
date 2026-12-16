@@ -9,12 +9,13 @@
 
   # Netlify's secrets scanner treats every environment variable value as a
   # secret. The Firebase web config is intentionally shipped to the browser by
-  # Create React App, so it must be excluded from scanning or every deploy
-  # fails.
+  # Create React App, and GEMINI_MODEL is just a public model name, so these
+  # must be excluded from scanning or every deploy fails.
   #
-  # GEMINI_API_KEY and TMDB_READ_TOKEN are server-only (used by functions) and
-  # must never be prefixed with REACT_APP_, so they should not be listed here.
-  SECRETS_SCAN_OMIT_KEYS = "REACT_APP_FIREBASE_API_KEY,REACT_APP_FIREBASE_AUTH_DOMAIN,REACT_APP_FIREBASE_PROJECT_ID,REACT_APP_FIREBASE_STORAGE_BUCKET,REACT_APP_FIREBASE_MESSAGING_SENDER_ID,REACT_APP_FIREBASE_APP_ID,REACT_APP_FIREBASE_MEASUREMENT_ID"
+  # GEMINI_API_KEY and TMDB_READ_TOKEN are real server-only secrets (used by
+  # functions) and must never be prefixed with REACT_APP_, so they are
+  # deliberately not listed here.
+  SECRETS_SCAN_OMIT_KEYS = "REACT_APP_FIREBASE_API_KEY,REACT_APP_FIREBASE_AUTH_DOMAIN,REACT_APP_FIREBASE_PROJECT_ID,REACT_APP_FIREBASE_STORAGE_BUCKET,REACT_APP_FIREBASE_MESSAGING_SENDER_ID,REACT_APP_FIREBASE_APP_ID,REACT_APP_FIREBASE_MEASUREMENT_ID,GEMINI_MODEL"
 
   # .firebaserc only contains the public Firebase project ID.
   SECRETS_SCAN_OMIT_PATHS = ".firebaserc"

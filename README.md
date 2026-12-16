@@ -84,6 +84,7 @@ Add the environment variables from the table above in **Site configuration → E
 Netlify flags any environment variable value that appears in the repo or build output. For this app, the following are **not secrets** and are safe to omit from the scan:
 
 - `REACT_APP_FIREBASE_*` — Firebase web config is public by design
+- `GEMINI_MODEL` — a public model name, not a credential
 
 These are already listed in `netlify.toml` under `SECRETS_SCAN_OMIT_KEYS`. If you prefer, you can set the same variables in the Netlify UI instead. `GEMINI_API_KEY` and `TMDB_READ_TOKEN` are deliberately not listed because they are never shipped to the browser.
 
