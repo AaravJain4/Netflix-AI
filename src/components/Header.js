@@ -6,7 +6,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { addUser, removeUser } from "../utils/userSlice";
 import { toggleGptSearchView } from "../utils/gptSlice";
 import { changeLanguage } from "../utils/configSlice";
-import { LOGO, SUPPORTED_LANG, profileAvatar } from "../utils/constants";
+import { SUPPORTED_LANG } from "../utils/constants";
+import MovyLogo from "./MovyLogo";
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -72,13 +73,9 @@ const Header = () => {
           type="button"
           onClick={() => navigate(user ? "/browse" : "/")}
           className="shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-          aria-label="Netflix-AI home"
+          aria-label="Movy AI home"
         >
-          <img
-            src={LOGO}
-            alt="Netflix-AI"
-            className="h-7 w-auto md:h-9"
-          />
+          <MovyLogo className="h-8 md:h-9" />
         </button>
 
         {user && (
@@ -146,11 +143,12 @@ const Header = () => {
               )}
             </button>
 
-            <img
-              src={profileAvatar}
-              alt="Profile"
-              className="hidden h-9 w-9 rounded-md object-cover ring-1 ring-white/20 sm:block"
-            />
+            <span
+              aria-hidden="true"
+              className="hidden h-9 w-9 select-none items-center justify-center rounded-md bg-brand text-sm font-bold uppercase text-white ring-1 ring-white/20 sm:flex"
+            >
+              {(user?.displayName || user?.email || "U").trim().charAt(0)}
+            </span>
 
             <button
               type="button"

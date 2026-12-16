@@ -114,7 +114,7 @@ const Login = () => {
           <p className="mt-2 text-sm text-white/50">
             {isSignInForm
               ? "Welcome back. Pick up where you left off."
-              : "Join Netflix-AI and start exploring movies."}
+              : "Join Movy AI and start exploring movies."}
           </p>
 
           <div className="mt-7 space-y-3.5">
@@ -209,7 +209,7 @@ const Login = () => {
           </button>
 
           <p className="mt-7 text-sm text-white/50">
-            {isSignInForm ? "New to Netflix-AI?" : "Already registered?"}{" "}
+            {isSignInForm ? "New to Movy AI?" : "Already registered?"}{" "}
             <button
               type="button"
               onClick={toggleSignInForm}

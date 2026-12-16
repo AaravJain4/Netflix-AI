@@ -1,13 +1,13 @@
-# Netflix-AI
+# Movy AI
 
-A Netflix-style movie browser built with **React**, **Redux Toolkit**, **Tailwind CSS**, **Firebase Auth**, **TMDB** and **Google AI Studio (Gemini)**.
+A movie discovery app built with **React**, **Redux Toolkit**, **Tailwind CSS**, **Firebase Auth**, **TMDB** and **Google AI Studio (Gemini)**.
 
 Browse now-playing, popular, top-rated and upcoming movies, or ask the AI search for five recommendations based on a mood or genre.
 
 ## Features
 
 - Email/password sign up and sign in with Firebase Auth
-- Netflix-style hero trailer, movie rows and hover previews
+- Cinematic hero trailer, movie rows and hover previews
 - AI-powered recommendations (Google AI Studio + TMDB via a server-side function), with English, Hindi and Spanish UI strings
 - Responsive layout and a modern dark theme
 - Helpful error states instead of silent failures
