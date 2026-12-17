@@ -25,6 +25,10 @@
   node_bundler = "esbuild"
 
 # Proxy API requests to serverless functions so API keys never reach the browser.
+#
+# Keep these rules above the SPA catch-all, and do NOT add a catch-all rule to
+# a public/_redirects file: Netlify processes _redirects before netlify.toml,
+# so a `/* /index.html 200` rule there would shadow these API rewrites.
 [[redirects]]
   from = "/api/ai-search"
   to = "/.netlify/functions/ai-search"
